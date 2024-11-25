@@ -3,15 +3,9 @@
 #include <unistd.h>
 
 // This is a comment
-#define B(x) int main(void) {\
-    int fd = open("Grace_kid.c", O_WRONLY | O_CREAT | O_TRUNC, S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH);\
-    if (fd < 0) return 1;\
-    dprintf(fd, "#include <fcntl.h>\n#include <stdio.h>\n#include <unistd.h>\n\n// This is a comment\n#define "x" \n#define X(s) S(s)\n#define S(s) #s\n\nB(X(B(x)))\n");\
-	 close(fd);\
-	 return 0;\
- }
 
-#define X(s) S(s)
-#define S(s) #s
+#define OPEN(file) open(file, O_WRONLY | O_CREAT | O_TRUNC, 0644)
+#define GRACE "#include <fcntl.h>%2$c#include <stdio.h>%2$c#include <unistd.h>%2$c%2$c// This is a comment%2$c%2$c#define OPEN(file) open(file, O_WRONLY | O_CREAT | O_TRUNC, 0644)%2$c#define GRACE %1$c%3$s%1$c%2$c#define FT(x) int main() { int fd = OPEN(%1$cGrace_kid.c%1$c); if (fd < 0) return 1; dprintf(fd, x, 34, 10, x); close(fd); return 0; }%2$c%2$cFT(GRACE)%2$c"
+#define FT(x) int main() { int fd = OPEN("Grace_kid.c"); if (fd < 0) return 1; dprintf(fd, x, 34, 10, x); close(fd); return 0; }
 
-B(X(B(x)))
+FT(GRACE)
