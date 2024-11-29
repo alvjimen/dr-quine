@@ -1,37 +1,45 @@
 %macro DEFINE_DATA 0
-%define number 5
+section .bss
+    executable resb 30
+    source resb 30
+    execute resb 100
+
 section .data
     source_format db "Sully_%d.s", 0
     executable_format db "Sully_%d", 0
     compiling_format db  "gcc -D CHILD %s -o %s", 0
     execute_format db "./%s", 0
     SYS_EXIT equ 5
-    format db "%%macro DEFINE_DATA 0%1$csection .data%1$c    source db %2$cSully_%d.s%2$c, 0%1$c    executable_format db %2$cSully_%d%2$c, 0%1$c   SYS_EXIT equ 1%1$cformat db %2$c%3$s%2$c, 0%1$csection .text%1$c    extern dprintf%1$c    extern sprintf%1$c    global _start%1$c%%endmacro%1$c%%macro WRITE_QUINE 0%1$c_start:%1$c    ; Open the file%1$c    mov rax, 2%1$c    lea rdi, [filename]%1$c    mov rsi, 577%1$c    mov rdx, 420%1$c    syscall%1$c    test rax, rax%1$c    js _error_exit%1$c    mov rbx, rax%1$c    mov rdi, rbx%1$c    lea rsi, [format]%1$c    mov rdx, 10%1$c    mov rcx, 34%1$c    lea r8, [format]%1$c    call dprintf wrt ..plt%1$c    mov rax, 3%1$c    mov rdi, rbx%1$c    syscall%1$c%%endmacro%1$c%1$c%%macro HANDLE_EXIT 0%1$c    mov rax, 60%1$c    xor rdi, rdi%1$c    syscall%1$c%1$c_error_exit:%1$c    mov rax, 60%1$c    mov rdi, 1%1$c    syscall%1$cDEFINE_DATA%1$cWRITE_QUINE%1$c%%endmacro%1$c%1$cHANDLE_EXIT%1$c%1$c", 0
+    format db "%%macro DEFINE_DATA 0%1$csection .data%1$c    source db %2$cSully_%d.s%2$c, 0%1$c    executable_format db %2$cSully_%d%2$c, 0%1$c   SYS_EXIT equ 1%1$cformat db %2$c%3$s%2$c, 0%1$csection .text%1$c    extern dprintf%1$c    extern sprintf%1$c    global _start%1$c%%endmacro%1$c%%macro WRITE_QUINE 0%1$c_start:%1$c    ; Open the file%1$c    mov rax, 2%1$c    lea rdi, [source]%1$c    mov rsi, 577%1$c    mov rdx, 420%1$c    syscall%1$c    test rax, rax%1$c    js _error_exit%1$c    mov rbx, rax%1$c    mov rdi, rbx%1$c    lea rsi, [format]%1$c    mov rdx, 10%1$c    mov rcx, 34%1$c    lea r8, [format]%1$c    call dprintf wrt ..plt%1$c    mov rax, 3%1$c    mov rdi, rbx%1$c    syscall%1$c%%endmacro%1$c%1$c%%macro HANDLE_EXIT 0%1$c    mov rax, 60%1$c    xor rdi, rdi%1$c    syscall%1$c%1$c_error_exit:%1$c    mov rax, 60%1$c    mov rdi, 1%1$c    syscall%1$cDEFINE_DATA%1$cWRITE_QUINE%1$c%%endmacro%1$c%1$cHANDLE_EXIT%1$c%1$c", 0
 section .text
     extern dprintf
     extern sprintf
+    extern system
     global _start
-section .bss
-    executable resb 30
-    source resb 30
-    execute resb 100
+
 %endmacro
-%macro SPRINTF 4
-    mov rdi, %1
-    mov rsi, %2
+%macro SPRINTF4 4
+    lea rdi, [%1]
+    lea rsi, [%2]
+    lea rdx, [%3]
+    lea rcx, [%4]
+    call sprintf wrt ..plt
+%endmacro
+%macro SPRINTF 3
+    lea rdi, [%1]
+    lea rsi, [%2]
     mov rdx, %3
-    mov rcx, %4
     call sprintf wrt ..plt
 %endmacro
 %macro SYSTEM 1
-    mov rdi, %1
+    mov rdi, [%1]
     call system wrt ..plt
 %endmacro
 %macro WRITE_QUINE 0
 _start:
     ;Get the executable and source
-    SPRINTF [executable] [executable_format], SYS_EXIT, SYS_EXIT
-    SPRINTF [source] [source_format], SYS_EXIT, SYS_EXIT
+    SPRINTF executable, executable_format, SYS_EXIT
+    SPRINTF source, source_format, SYS_EXIT
     ; Open the file
     mov rax, 2
     lea rdi, [source]
@@ -52,21 +60,25 @@ _start:
     mov rax, 3
     mov rdi, rbx
     syscall
-    cmp SYS_EXIT, 0
+    mov rax, SYS_EXIT
+    cmp rax, 0
     jl _error_exit
-    SPRINTF [execute], [compiling_format], [source], [executable]
-    SYSTEM [execute]
+    SPRINTF4 execute, compiling_format, source, executable
+    SYSTEM execute
     test rax, rax
     jnz _error_exit; error on system
-    test SYS_EXIT, SYS_EXIT
+    mov rax, SYS_EXIT
+    test rax, rax
     jz _error_exit; zero don't execute the executable file
-    SPRINTF [execute], [executable_format], SYS_EXIT, SYS_EXIT
-    SYSTEM [execute]
+    SPRINTF execute, executable_format, SYS_EXIT
+    SYSTEM execute
     test rax, rax
     jnz _error_exit; error on system
 %endmacro
 
 %macro HANDLE_EXIT 0
+DEFINE_DATA
+WRITE_QUINE
     mov rax, 60
     xor rdi, rdi
     syscall
@@ -75,8 +87,6 @@ _error_exit:
     mov rax, 60
     mov rdi, 1
     syscall
-DEFINE_DATA
-WRITE_QUINE
 %endmacro
 
 HANDLE_EXIT
