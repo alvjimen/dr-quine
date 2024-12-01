@@ -33,68 +33,44 @@ LIGHT_BLUE				:=	6
 END						:=	m
 #END ANSI
 SHELL					:=	/bin/sh
-LIB-PREFIX				:=	lib
 #RULES NAME BEGING
-NAME					:=	$(LIB-PREFIX)asm.a
+NAME_C					:=	Colleen
+NAME_G					:=	Grace
+NAME_S					:=	Sully
+NAMES					:=	$(NAME_C) $(NAME_G) ${NAME_S}
+CC						:= gcc
+CFLAGS					:= -Wall -Wextra -Werror
+CUSTOMFLAGS				:= -nostartfiles
 # ALL RULES NAME FOR 
-SRCS-DIR				:=	./srcs/
-MANDATORY-DIR			:=	mandatory/
-BONUS-DIR				:=	bonus/
+SRCS-DIR				:=	./
 BUILD-DIR				:=	./.build/
 
-MANDATORY-TEST			:=	mandatory_main_test
-BONUS-TEST				:=	bonus_main_test
+BUILD_C					:=	$(addsuffix .o, $(addprefix $(BUILD-DIR), $(NAME_C)))
+BUILD_G					:=	$(addsuffix .o, $(addprefix $(BUILD-DIR), $(NAME_G)))
+BUILD_S					:=	$(addsuffix .o, $(addprefix $(BUILD-DIR), $(NAME_S)))
 
-MANDATORY-SRC			:=	ft_strlen\
-							ft_strcmp\
-							ft_strcpy\
-							ft_write\
-							ft_read\
-							ft_strdup\
-
-BONUS-SRC				:=	ft_atoi_base\
-							ft_list_push_front\
-							ft_list_size\
-							ft_list_sort\
-							ft_list_remove_if\
-
-MANDATORY-SRC			:=	$(MANDATORY-SRC:%=$(MANDATORY-DIR)%)
-BONUS-SRC				:=	$(BONUS-SRC:%=$(BONUS-DIR)%)
-
-SRC						:=	$(MANDATORY-SRC)
-
-BUILD					:=	$(addsuffix .o, $(addprefix $(BUILD-DIR), $(SRC)))
-
-#DEPS					:=	$(BUILD:.o=.d)
 # FLAGS
-ASMFLAGS				:= -f elf64 -g -w+x
+ASMFLAGS				:= -f elf64 -g -w+all
 ASMC					:= nasm
 
-AR						:=	ar
-ARFLAGS					:=	-rcs
 RM						:=	rm -rf
 
-CC						:= gcc
-CFLAGS					:= -Wall -Werror -Wextra
-
-PROGRAMS				:= test_mandatory.out \
-						   test_bonus.out
-
-#INCLUDE					:=	-I $(INC-DIR
 # For create directory and print
 DIR_DUP					=	mkdir -p $(@D)
 END-RULE				=	@echo "$(CSI)$(BLINK)$(END)🎉🎊$(CSI)$(UNBLINK)$(END)$(CSI)$(FOREGROUND)$(GREEN)$(END) $@ $(CSI)$(END)$(CSI)$(BLINK)$(END)🎊$(CSI)$(UNBLINK)$(END)"
 # RULES
 
-all:
-	@$(MAKE) $(NAME)
+all: $(NAME_C) $(NAME_G) $(NAME_S)
 
-bonus:
-	@$(MAKE) MANDATORY-SRC="$(BONUS-SRC)" $(NAME)
-	
+$(NAME_C): $(BUILD_C)
+	$(CC) $(CFLAGS) -o $@ $<
 
-$(NAME): $(BUILD)
-	@$(AR) $(ARFLAGS) $(NAME) $^
+$(NAME_G): $(BUILD_G)
+	$(CC) $(CFLAGS) $(CUSTOMFLAGS) -o $@ $<
+
+$(NAME_S): $(BUILD_S)
+	$(CC) $(CFLAGS) $(CUSTOMFLAGS) -o $@ $<
+
 
 $(BUILD-DIR)%.o:        $(SRCS-DIR)%.s
 	@$(DIR_DUP)
@@ -110,18 +86,10 @@ re:
 	@$(MAKE) fclean
 	@$(MAKE) all
 
-test: $(NAME)
-	gcc -c tests/main_mandatory.c -o .build/mandatory/main_mandatory.o
-	gcc .build/mandatory/main_mandatory.o -o test_mandatory.out -L . -l asm
-
-test_bonus: bonus
-	gcc -c tests/main_bonus.c -o .build/bonus/main_bonus.o
-	gcc .build/bonus/main_bonus.o -o test_bonus.out -L . -l asm
-
 info-%:
 	@$(MAKE) --dry-run --always-make $* | grep -v "info"
 
 print-%:
 	@$(info '$*'='$($*)')
 
-.PHONY: all clean fclean re info-% print-% test_bonus test
+.PHONY: all clean fclean re info-% print-%
