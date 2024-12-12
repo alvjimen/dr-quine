@@ -6,7 +6,7 @@
 #    By: alvjimen <alvjimen@student.42.fr>          +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2022/06/20 17:19:14 by alvjimen          #+#    #+#              #
-#    Updated: 2024/11/18 18:22:47 by alvjimen         ###   ########.fr        #
+#    Updated: 2024/12/12 15:07:51 by alvjimen         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -39,7 +39,7 @@ NAME_G					:=	Grace
 NAME_S					:=	Sully
 NAMES					:=	$(NAME_C) $(NAME_G) ${NAME_S}
 CC						:= gcc
-CFLAGS					:= -Wall -Wextra -Werror
+CFLAGS					:= -Wall -Wextra -Werror -no-pie
 CUSTOMFLAGS				:= -nostartfiles
 # ALL RULES NAME FOR 
 SRCS-DIR				:=	./
@@ -74,7 +74,7 @@ $(NAME_S): $(BUILD_S)
 
 $(BUILD-DIR)%.o:        $(SRCS-DIR)%.s
 	@$(DIR_DUP)
-	@$(ASMC) $(ASMFLAGS) $< -o $@
+	$(ASMC) $(ASMFLAGS) $< -o $@
 
 clean:
 	@$(RM) $(BUILD-DIR) $(PROGRAMS)

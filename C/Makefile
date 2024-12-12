@@ -6,7 +6,7 @@
 #    By: alvjimen <alvjimen@student.42.fr>          +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2022/06/20 17:19:14 by alvjimen          #+#    #+#              #
-#    Updated: 2024/11/18 18:22:47 by alvjimen         ###   ########.fr        #
+#    Updated: 2024/12/12 14:22:16 by alvjimen         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -45,7 +45,7 @@ BUILD_C					:=	$(addsuffix .o, $(addprefix $(BUILD-DIR), $(NAME_C)))
 BUILD_G					:=	$(addsuffix .o, $(addprefix $(BUILD-DIR), $(NAME_G)))
 BUILD_S					:=	$(addsuffix .o, $(addprefix $(BUILD-DIR), $(NAME_S)))
 CC						:= gcc
-CFLAGS					:= -Wall -Werror -Wextra
+CFLAGS					:= -Wall -Werror -Wextra -Wunreachable-code
 RM						:=	rm -rf
 
 # For create directory and print
