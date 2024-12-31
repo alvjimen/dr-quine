@@ -38,10 +38,8 @@ NAME_C					:=	Colleen
 NAME_G					:=	Grace
 NAME_S					:=	Sully
 NAMES					:=	$(NAME_C) $(NAME_G) ${NAME_S}
-CC						:= gcc
-CFLAGS					:= -Wall -Wextra -Werror -no-pie
-CUSTOMFLAGS				:= -nostartfiles
 # ALL RULES NAME FOR 
+LINKING					:= ld
 SRCS-DIR				:=	./
 BUILD-DIR				:=	./.build/
 
@@ -63,13 +61,13 @@ END-RULE				=	@echo "$(CSI)$(BLINK)$(END)🎉🎊$(CSI)$(UNBLINK)$(END)$(CSI)$(F
 all: $(NAME_C) $(NAME_G) $(NAME_S)
 
 $(NAME_C): $(BUILD_C)
-	ld -o $@ $<
+	$(LINKING) -o $@ $<
 
 $(NAME_G): $(BUILD_G)
-	$(CC) $(CFLAGS) $(CUSTOMFLAGS) -o $@ $<
+	$(LINKING) -o $@ $<
 
 $(NAME_S): $(BUILD_S)
-	$(CC) $(CFLAGS) $(CUSTOMFLAGS) -o $@ $<
+	$(LINKING) -o $@ $<
 
 
 $(BUILD-DIR)%.o:        $(SRCS-DIR)%.s
