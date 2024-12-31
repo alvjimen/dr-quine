@@ -63,7 +63,7 @@ END-RULE				=	@echo "$(CSI)$(BLINK)$(END)🎉🎊$(CSI)$(UNBLINK)$(END)$(CSI)$(F
 all: $(NAME_C) $(NAME_G) $(NAME_S)
 
 $(NAME_C): $(BUILD_C)
-	$(CC) $(CFLAGS) -o $@ $<
+	ld -o $@ $<
 
 $(NAME_G): $(BUILD_G)
 	$(CC) $(CFLAGS) $(CUSTOMFLAGS) -o $@ $<
