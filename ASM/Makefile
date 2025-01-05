@@ -38,6 +38,11 @@ NAME_C					:=	Colleen
 NAME_G					:=	Grace
 NAME_S					:=	Sully
 NAMES					:=	$(NAME_C) $(NAME_G) ${NAME_S}
+PROGRAMS				:=	Grace_kid.s Sully_5.o Sully_4.o Sully_3.o Sully_2.o Sully_1.o Sully_5.s Sully_5 Sully_4.s Sully_4 Sully_3.s Sully_3 Sully_2.s Sully_2 Sully_1.s Sully_1
+
+
+
+
 # ALL RULES NAME FOR 
 LINKING					:= ld
 SRCS-DIR				:=	./
