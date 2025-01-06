@@ -26,6 +26,7 @@ section .data
 section .bss
     output_fd: resb 4
     buffer_int: resb 12
+    buffer_sprintf: resb 35000
 
 section .text
     global _start
@@ -109,6 +110,7 @@ itob:
 dprintf_function:
     mov rdi, [output_fd]
     ;lea rsi, [r15 + r14]; Char position
+
     call write_char
     ret
 
@@ -123,6 +125,13 @@ sprintf_function:
 
 
 dprintf:
+.save_registers:
+    push r12
+    push r13
+    push r14
+    push r15
+    push rbx
+
 .initialize_registers:
     xor r12, r12
     xor r13, r13
@@ -138,8 +147,9 @@ dprintf:
 
 .call_r13:
     mov rax, r13
-    mov r13, null_ptr
-    call rax
+    xor r13, r13
+    jmp rax
+
 .write_int:
     mov edi, r8d
     mov rsi, buffer_int
@@ -174,6 +184,7 @@ dprintf:
 .set_params_for_write_in_write_string:
     mov rdi, [output_fd]
     lea rsi, [r15 + r14]
+    ;call sprintf_function
     call write_char
 
 .advance_r14_counter:
@@ -222,19 +233,24 @@ dprintf:
     jmp .advance_index
 
 .failure:
-    mov rdi, exit_failure
+    mov rax, exit_failure
     jmp .exit
 
 .succesfully:
-    mov rdi, exit_succesfully
+    mov rax, exit_succesfully
 
 .exit:
-    mov rax, sys_exit
-    syscall
+.restore_registers:
+    pop rbx
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    ret
 
 
 _start:
-    ; Open the file
+
     mov rax, 2
     lea rdi, [filename]
     mov rsi, 577
@@ -243,18 +259,17 @@ _start:
     test rax, rax
     js _error_exit
     mov [output_fd], rax
-    mov rdi, rbx
-    lea rsi, [format]
     mov rdx, 10
-    mov rcx, 34
-    lea r8, [format]
     call dprintf
+
     mov rax, 3
-    mov rdi, rbx
+    mov rdi, [output_fd]
     syscall
 %endmacro
 
 %macro HANDLE_EXIT 0
+DEFINE_DATA
+WRITE_QUINE
     mov rax, 60
     xor rdi, rdi
     syscall
@@ -263,8 +278,6 @@ _error_exit:
     mov rax, 60
     mov rdi, 1
     syscall
-DEFINE_DATA
-WRITE_QUINE
 %endmacro
 
 HANDLE_EXIT
