@@ -151,8 +151,8 @@ _start:
     mov rsi, 577
     mov rdx, 420
     syscall
-    test rax, rax
-    js _error_exit
+    cmp rax, rax
+    jl .error_exit
     mov [output_fd], rax
     call dprintf
     mov rax, sys_close

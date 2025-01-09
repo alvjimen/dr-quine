@@ -3,7 +3,8 @@ section .data
     digits db '0123456789'
     base_length equ 10
     minus_character equ 0x2D
-    filename db "Grace_kid.s", 0                  ; File name to output the quine
+    filename db "Sully_%i.s", 0                  ; File name to output the quine
+    integer equ 5
     dquotes_hex_value equ 0x22
     newline_hex_value equ 0x0a
     null_character_end_of_a_string_hex_value equ 0x0
