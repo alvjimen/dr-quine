@@ -1,10 +1,10 @@
 %macro DEFINE_DATA 0
 section .data
     digits db '0123456789'
-    base_length equ 10
-    minus_character equ 0x2D
     filename db "Sully_%i.s", 0                  ; File name to output the quine
     integer equ 5
+    base_length equ 10
+    minus_character equ 0x2D
     dquotes_hex_value equ 0x22
     newline_hex_value equ 0x0a
     null_character_end_of_a_string_hex_value equ 0x0
@@ -180,19 +180,27 @@ sprintf_function:
 ;TODO lib create more int,... to buffer.
 ;
 dprintf:
+wordsize equ 4
+dwordsize equ 2 * wordsize
+pointersize equ dwordsize
 .save_registers:
     push r12
     push r13
     push r14
     push r15
     push rbx
+.use_stack:
+    sub rsp, pointersize
+    mov [rsp], rdi
+    sub rsp, pointersize
+    mov [rsp], rsi
 
 .initialize_registers:
     xor r12, r12
     xor r13, r13
     xor rbx, rbx
     xor r15, r15
-    mov r8, rdx; backup integer
+    mov r8, rcx; backup integer
 %define index_sprintf_buffer r9
     xor r9, r9; index_sprintf_buffer
     jmp .get_char
@@ -241,7 +249,7 @@ dprintf:
 .set_params_for_write_in_write_string:
     lea rdi, [buffer_sprintf + r9]
     lea rsi, [r15 + r14]
-    call sprintf_function
+    call [rsp + pointersize]
     lea r9, [r9 + 1]
     ;call write_char
 
@@ -288,7 +296,7 @@ dprintf:
     ;mov rdi, [output_fd]
     lea rdi, [buffer_sprintf + r9]
     lea rsi, [format + r12]           ; Address of the string
-    call sprintf_function
+    call [rsp + pointersize]
     lea r9, [r9 + 1]
     ;call write_char
     jmp .advance_index
@@ -301,6 +309,8 @@ dprintf:
     mov rax, exit_succesfully
 
 .exit:
+.restore_stack:
+    add rsp, pointersize * 2
 .restore_registers:
     pop rbx
     pop r15
@@ -311,6 +321,16 @@ dprintf:
 
 
 _start:
+.set_filename:
+    mov rdi, sprintf_function
+    lea rsi, [buffer_filename]
+    lea rdx, [filename]
+    mov rcx, INDEX_SULLY
+    call dprintf
+    mov rdi, 1
+    lea rsi, [buffer_filename]
+    call write_string
+	
 .open:
     syscall_open equ 2
     O_CREAT equ 64
@@ -319,7 +339,7 @@ _start:
     CREATION_MODES equ 0420
     INDEX_SULLY equ 5
     mov rax, syscall_open
-    lea rdi, [filename]
+    lea rdi, [buffer_filename]
     mov rsi, OPEN_FLAGS
     mov rdx, CREATION_MODES
     syscall
