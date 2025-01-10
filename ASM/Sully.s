@@ -28,6 +28,7 @@ section .data
 section .bss
     output_fd: resb 4
     buffer_int: resb 12
+    buffer_filename: resb 30
     buffer_sprintf: resb buffer_len
 
 section .text
@@ -175,6 +176,9 @@ sprintf_function:
 
 
 
+;TODO use parameters besides data vars.
+;TODO lib create more int,... to buffer.
+;
 dprintf:
 .save_registers:
     push r12
@@ -307,38 +311,53 @@ dprintf:
 
 
 _start:
-
-    mov rax, 2
+.open:
+    syscall_open equ 2
+    O_CREAT equ 64
+    O_TRUNC equ 512
+    OPEN_FLAGS equ O_CREAT + O_TRUNC
+    CREATION_MODES equ 0420
+    INDEX_SULLY equ 5
+    mov rax, syscall_open
     lea rdi, [filename]
-    mov rsi, 577
-    mov rdx, 420
+    mov rsi, OPEN_FLAGS
+    mov rdx, CREATION_MODES
     syscall
-    test rax, rax
-    js _error_exit
+.check_open:
+    test rax, 0
+    jl .failure
+.write_on_file_buffer:
     mov [output_fd], rax
-    mov rdx, 10
+    mov rdi, sprintf_function
+    lea rsi, [buffer_filename]
+    ;mov rsi, [output_fd]
+    lea rsi, [buffer_sprintf]
+    lea rdx, [format]
+    mov rcx, INDEX_SULLY
+    ;TODO Make Changes in "dprintf" -> should be "print/sprintf" for work with the params
+    ;r8,r9,stack..
     call dprintf
     mov rdi, [output_fd]
     lea rsi, [buffer_sprintf]
     call write_string
-
+.close:
     mov rax, 3
     mov rdi, [output_fd]
     syscall
-%endmacro
-
-%macro HANDLE_EXIT 0
-DEFINE_DATA
-WRITE_QUINE
-    mov rax, 60
+.succesfully:
     xor rdi, rdi
-    syscall
-
-_error_exit:
-    mov rax, 60
+    jmp .exit
+.failure:
     mov rdi, 1
+.exit:
+    mov rax, 60
     syscall
 %endmacro
 
-HANDLE_EXIT
+%macro HANDLE_EXIT 1
+%1
+WRITE_QUINE
+%endmacro
+
+HANDLE_EXIT DEFINE_DATA
 

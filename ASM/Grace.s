@@ -145,33 +145,40 @@ dprintf:
     ret
 
 _start:
-
-    mov rax, 2
+.open:
+    O_CREAT_OR_O_TRUNC equ 577
+    OPEN_PERMISSIONS equ 420
+    syscall_open equ 2
+    mov rax, syscall_open
     lea rdi, [filename]
-    mov rsi, 577
-    mov rdx, 420
+    mov rsi, O_CREAT_OR_O_TRUNC
+    mov rdx, OPEN_PERMISSIONS
     syscall
-    cmp rax, rax
-    jl .error_exit
+.check_open_return:
+    cmp rax, 0
+    jl .failure
+.write_in_fd:
     mov [output_fd], rax
     call dprintf
+.close_fd:
     mov rax, sys_close
     mov rdi, [output_fd]
     syscall
-%endmacro
-
-%macro HANDLE_EXIT 0
-DEFINE_DATA
-WRITE_QUINE
-    mov rax, 60
+.end_of_program:
+.succesfully:
     xor rdi, rdi
-    syscall
-
-_error_exit:
-    mov rax, 60
+    jmp .exit
+.failure:
     mov rdi, 1
+.exit:
+    mov rax, 60
     syscall
 %endmacro
 
-HANDLE_EXIT
+%macro HANDLE_EXIT 1
+%1
+WRITE_QUINE
+%endmacro
+
+HANDLE_EXIT DEFINE_DATA
 
