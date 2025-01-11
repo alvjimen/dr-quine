@@ -8,7 +8,7 @@ section .data
     dquotes_hex_value equ 0x22
     newline_hex_value equ 0x0a
     null_character_end_of_a_string_hex_value equ 0x0
-    format db "%%macro DEFINE_DATA 0%nsection .data%n    filename db %dGrace_kid.s%d, 0                  ; File name to output the quine%n    dquotes_hex_value equ 0x22%n    newline_hex_value equ 0x0a%n    null_character_end_of_a_string_hex_value equ 0x0%n    format db %d%s%d, null_character_end_of_a_string_hex_value%n    newline_str: db newline_hex_value, null_character_end_of_a_string_hex_value%n    dquotes_str: db dquotes_hex_value, null_character_end_of_a_string_hex_value%n    exit_succesfully equ 0x00%n    exit_failure equ 0x01%n    sys_write equ 0x01%n    sys_exit equ 0x3c%n    delimiter_character equ %d%%%d%n    delimiter_string equ %ds%d%n    delimiter_newline equ %dn%d%n    delimiter_double_quotes equ %dd%d%n    write_len_one_byte equ 0x01%n    advance_one_char_len equ 0x01%n    delimiter_flag equ 0x01%n    null_ptr equ 0x00%nsection .bss%n    output_fd: resb 4%nsection .text%n    global _start%n%%endmacro%n%%macro WRITE_QUINE 0%nwrite_char:%n    mov rax, sys_write%n    mov rdx, write_len_one_byte%n    syscall%n    ret%n%ndprintf:%n.initialize_registers:%n    xor r12, r12%n    xor r13, r13%n    xor rbx, rbx%n    xor r15, r15%n    jmp .get_char%n%n.check:%n    cmp rax, write_len_one_byte%n    jne .failure%n%n%n.jmp_r13:%n    mov rax, r13%n    mov r13, null_ptr%n    jmp rax%n%n.write_double_quotes:%n    lea r15, dquotes_str%n    call .generic_write_string%n%n.write_newline:%n    lea r15, newline_str%n    call .generic_write_string%n%n.write_string:%n    lea r15, format%n%n.generic_write_string:%n.initialize_counter_for_loop_write_string:%n    xor r14, r14%n%n.loop_write_string:%n.set_string_for_write_in_write_string:%n    mov al, [r15 + r14]%n%n.check_null_byte_in_write_string:%n    test al, al%n    jz .toggle_flag%n%n.set_params_for_write_in_write_string:%n    mov rdi, [output_fd]%n    lea rsi, [r15 + r14]%n    call write_char%n%n.advance_r14_counter:%n    lea r14, [r14 + advance_one_char_len]%n    jmp .loop_write_string%n%n.done_write_string:%n    mov r15, null_ptr%n%n%n.delimiter_format:%n    cmp al, delimiter_string%n    je .write_string%n    cmp al, delimiter_newline%n    je .write_newline%n    cmp al, delimiter_double_quotes%n    je .write_double_quotes%n    mov r13, .call_write_char%n%n.toggle_flag:%n    xor rbx, delimiter_flag%n%n.check_jmpable_r13:%n    test r13, r13%n    jnz .jmp_r13%n%n.advance_index:%n    lea r12, [r12 + advance_one_char_len]%n%n.get_char:%n    xor rax, rax%n    mov al, [format + r12]%n    test al, al%n    jz .succesfully%n    test rbx, delimiter_flag%n    jnz .delimiter_format%n    cmp al, delimiter_character%n    je .toggle_flag%n%n.call_write_char:%n    mov rdi, [output_fd]%n    lea rsi, [format + r12]           ; Address of the string%n    call write_char%n    jmp .advance_index%n%n.failure:%n    mov rdi, exit_failure%n    jmp .exit%n%n.succesfully:%n    mov rdi, exit_succesfully%n%n.exit:%n    mov rax, sys_exit%n    syscall%n%n%n_start:%n    ; Open the file%n    mov rax, 2%n    lea rdi, [filename]%n    mov rsi, 577%n    mov rdx, 420%n    syscall%n    test rax, rax%n    js _error_exit%n    mov [output_fd], rax%n    mov rdi, rbx%n    lea rsi, [format]%n    mov rdx, 10%n    mov rcx, 34%n    lea r8, [format]%n    call dprintf%n    mov rax, 3%n    mov rdi, rbx%n    syscall%n%%endmacro%n%n%%macro HANDLE_EXIT 0%n    mov rax, 60%n    xor rdi, rdi%n    syscall%n%n_error_exit:%n    mov rax, 60%n    mov rdi, 1%n    syscall%nDEFINE_DATA%nWRITE_QUINE%n%%endmacro%n%nHANDLE_EXIT%n%n", null_character_end_of_a_string_hex_value
+    format db "%%macro DEFINE_DATA 0%nsection .data%n    filename db %dGrace_kid.s%d, 0                  ; File name to output the quine%n    dquotes_hex_value equ 0x22%n    newline_hex_value equ 0x0a%n    null_character_end_of_a_string_hex_value equ 0x0%n    format db %d%s%d, null_character_end_of_a_string_hex_value%n    newline_str: db newline_hex_value, null_character_end_of_a_string_hex_value%n    dquotes_str: db dquotes_hex_value, null_character_end_of_a_string_hex_value%n    exit_succesfully equ 0x00%n    exit_failure equ 0x01%n    sys_write equ 0x01%n    sys_exit equ 0x3c%n    delimiter_character equ %d%%%d%n    delimiter_string equ %ds%d%n    delimiter_newline equ %dn%d%n    delimiter_double_quotes equ %dd%d%n    write_len_one_byte equ 0x01%n    advance_one_char_len equ 0x01%n    delimiter_flag equ 0x01%n    null_ptr equ 0x00%nsection .bss%n    output_fd: resb 4%nsection .text%n    global _start%n%%endmacro%n%%macro WRITE_QUINE 0%nwrite_char:%n    mov rax, sys_write%n    mov rdx, write_len_one_byte%n    syscall%n    ret%n%ngprintf:%n.initialize_registers:%n    xor r12, r12%n    xor r13, r13%n    xor rbx, rbx%n    xor r15, r15%n    jmp .get_char%n%n.check:%n    cmp rax, write_len_one_byte%n    jne .failure%n%n%n.jmp_r13:%n    mov rax, r13%n    mov r13, null_ptr%n    jmp rax%n%n.write_double_quotes:%n    lea r15, dquotes_str%n    call .generic_write_string%n%n.write_newline:%n    lea r15, newline_str%n    call .generic_write_string%n%n.write_string:%n    lea r15, format%n%n.generic_write_string:%n.initialize_counter_for_loop_write_string:%n    xor r14, r14%n%n.loop_write_string:%n.set_string_for_write_in_write_string:%n    mov al, [r15 + r14]%n%n.check_null_byte_in_write_string:%n    test al, al%n    jz .toggle_flag%n%n.set_params_for_write_in_write_string:%n    mov rdi, [output_fd]%n    lea rsi, [r15 + r14]%n    call write_char%n%n.advance_r14_counter:%n    lea r14, [r14 + advance_one_char_len]%n    jmp .loop_write_string%n%n.done_write_string:%n    mov r15, null_ptr%n%n%n.delimiter_format:%n    cmp al, delimiter_string%n    je .write_string%n    cmp al, delimiter_newline%n    je .write_newline%n    cmp al, delimiter_double_quotes%n    je .write_double_quotes%n    mov r13, .call_write_char%n%n.toggle_flag:%n    xor rbx, delimiter_flag%n%n.check_jmpable_r13:%n    test r13, r13%n    jnz .jmp_r13%n%n.advance_index:%n    lea r12, [r12 + advance_one_char_len]%n%n.get_char:%n    xor rax, rax%n    mov al, [format + r12]%n    test al, al%n    jz .succesfully%n    test rbx, delimiter_flag%n    jnz .delimiter_format%n    cmp al, delimiter_character%n    je .toggle_flag%n%n.call_write_char:%n    mov rdi, [output_fd]%n    lea rsi, [format + r12]           ; Address of the string%n    call write_char%n    jmp .advance_index%n%n.failure:%n    mov rdi, exit_failure%n    jmp .exit%n%n.succesfully:%n    mov rdi, exit_succesfully%n%n.exit:%n    mov rax, sys_exit%n    syscall%n%n%n_start:%n    ; Open the file%n    mov rax, 2%n    lea rdi, [filename]%n    mov rsi, 577%n    mov rdx, 420%n    syscall%n    test rax, rax%n    js _error_exit%n    mov [output_fd], rax%n    mov rdi, rbx%n    lea rsi, [format]%n    mov rdx, 10%n    mov rcx, 34%n    lea r8, [format]%n    call gprintf%n    mov rax, 3%n    mov rdi, rbx%n    syscall%n%%endmacro%n%n%%macro HANDLE_EXIT 0%n    mov rax, 60%n    xor rdi, rdi%n    syscall%n%n_error_exit:%n    mov rax, 60%n    mov rdi, 1%n    syscall%nDEFINE_DATA%nWRITE_QUINE%n%%endmacro%n%nHANDLE_EXIT%n%n", null_character_end_of_a_string_hex_value
     newline_str: db newline_hex_value, null_character_end_of_a_string_hex_value
     dquotes_str: db dquotes_hex_value, null_character_end_of_a_string_hex_value
     exit_succesfully equ 0x00
@@ -178,8 +178,7 @@ sprintf_function:
 
 ;TODO use parameters besides data vars.
 ;TODO lib create more int,... to buffer.
-;
-dprintf:
+gprintf:
 wordsize equ 4
 dwordsize equ 2 * wordsize
 pointersize equ dwordsize
@@ -194,6 +193,8 @@ pointersize equ dwordsize
     mov [rsp], rdi
     sub rsp, pointersize
     mov [rsp], rsi
+    sub rsp, pointersize
+    mov [rsp], rdx
 
 .initialize_registers:
     xor r12, r12
@@ -247,9 +248,10 @@ pointersize equ dwordsize
     jz .toggle_flag
 
 .set_params_for_write_in_write_string:
-    lea rdi, [buffer_sprintf + r9]
+    mov rdi, [rsp + pointersize]
+    lea rdi, [rdi + r9]
     lea rsi, [r15 + r14]
-    call [rsp + pointersize]
+    call [rsp + 2 * pointersize]
     lea r9, [r9 + 1]
     ;call write_char
 
@@ -284,7 +286,8 @@ pointersize equ dwordsize
 
 .get_char:
     xor rax, rax
-    mov al, [format + r12]
+    mov rax, [rsp]
+    mov al, [rax + r12]
     test al, al
     jz .succesfully
     test rbx, delimiter_flag
@@ -293,10 +296,12 @@ pointersize equ dwordsize
     je .toggle_flag
 
 .call_write_char:
-    ;mov rdi, [output_fd]
-    lea rdi, [buffer_sprintf + r9]
-    lea rsi, [format + r12]           ; Address of the string
-    call [rsp + pointersize]
+    ;mov rdi, [sprintf_buffer]
+    mov rdi, [rsp + pointersize]
+    lea rdi, [rdi + r9]
+    mov rsi, [rsp + 0]
+    lea rsi, [rsi + r12]           ; Address of the string
+    call [rsp + 2 * pointersize]
     lea r9, [r9 + 1]
     ;call write_char
     jmp .advance_index
@@ -310,7 +315,7 @@ pointersize equ dwordsize
 
 .exit:
 .restore_stack:
-    add rsp, pointersize * 2
+    add rsp, pointersize * 3
 .restore_registers:
     pop rbx
     pop r15
@@ -322,11 +327,11 @@ pointersize equ dwordsize
 
 _start:
 .set_filename:
-    mov rdi, sprintf_function
+    lea rdi, sprintf_function
     lea rsi, [buffer_filename]
     lea rdx, [filename]
     mov rcx, INDEX_SULLY
-    call dprintf
+    call gprintf
     mov rdi, 1
     lea rsi, [buffer_filename]
     call write_string
@@ -356,7 +361,7 @@ _start:
     mov rcx, INDEX_SULLY
     ;TODO Make Changes in "dprintf" -> should be "print/sprintf" for work with the params
     ;r8,r9,stack..
-    call dprintf
+    call gprintf
     mov rdi, [output_fd]
     lea rsi, [buffer_sprintf]
     call write_string
