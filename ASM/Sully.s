@@ -1,14 +1,14 @@
 %macro DEFINE_DATA 0
 section .data
-    digits db '0123456789'
-    filename db "Sully_%i.s", 0                  ; File name to output the quine
-    integer equ 5
+    digits db '0123456789', 0
+    filename db "Sully_%i.s", 0
+    sourcename db "Sully_%i", 0
     base_length equ 10
     minus_character equ 0x2D
     dquotes_hex_value equ 0x22
     newline_hex_value equ 0x0a
     null_character_end_of_a_string_hex_value equ 0x0
-    format db "%%macro DEFINE_DATA 0%nsection .data%n    filename db %dGrace_kid.s%d, 0                  ; File name to output the quine%n    dquotes_hex_value equ 0x22%n    newline_hex_value equ 0x0a%n    null_character_end_of_a_string_hex_value equ 0x0%n    format db %d%s%d, null_character_end_of_a_string_hex_value%n    newline_str: db newline_hex_value, null_character_end_of_a_string_hex_value%n    dquotes_str: db dquotes_hex_value, null_character_end_of_a_string_hex_value%n    exit_succesfully equ 0x00%n    exit_failure equ 0x01%n    sys_write equ 0x01%n    sys_exit equ 0x3c%n    delimiter_character equ %d%%%d%n    delimiter_string equ %ds%d%n    delimiter_newline equ %dn%d%n    delimiter_double_quotes equ %dd%d%n    write_len_one_byte equ 0x01%n    advance_one_char_len equ 0x01%n    delimiter_flag equ 0x01%n    null_ptr equ 0x00%nsection .bss%n    output_fd: resb 4%nsection .text%n    global _start%n%%endmacro%n%%macro WRITE_QUINE 0%nwrite_char:%n    mov rax, sys_write%n    mov rdx, write_len_one_byte%n    syscall%n    ret%n%ngprintf:%n.initialize_registers:%n    xor r12, r12%n    xor r13, r13%n    xor rbx, rbx%n    xor r15, r15%n    jmp .get_char%n%n.check:%n    cmp rax, write_len_one_byte%n    jne .failure%n%n%n.jmp_r13:%n    mov rax, r13%n    mov r13, null_ptr%n    jmp rax%n%n.write_double_quotes:%n    lea r15, dquotes_str%n    call .generic_write_string%n%n.write_newline:%n    lea r15, newline_str%n    call .generic_write_string%n%n.write_string:%n    lea r15, format%n%n.generic_write_string:%n.initialize_counter_for_loop_write_string:%n    xor r14, r14%n%n.loop_write_string:%n.set_string_for_write_in_write_string:%n    mov al, [r15 + r14]%n%n.check_null_byte_in_write_string:%n    test al, al%n    jz .toggle_flag%n%n.set_params_for_write_in_write_string:%n    mov rdi, [output_fd]%n    lea rsi, [r15 + r14]%n    call write_char%n%n.advance_r14_counter:%n    lea r14, [r14 + advance_one_char_len]%n    jmp .loop_write_string%n%n.done_write_string:%n    mov r15, null_ptr%n%n%n.delimiter_format:%n    cmp al, delimiter_string%n    je .write_string%n    cmp al, delimiter_newline%n    je .write_newline%n    cmp al, delimiter_double_quotes%n    je .write_double_quotes%n    mov r13, .call_write_char%n%n.toggle_flag:%n    xor rbx, delimiter_flag%n%n.check_jmpable_r13:%n    test r13, r13%n    jnz .jmp_r13%n%n.advance_index:%n    lea r12, [r12 + advance_one_char_len]%n%n.get_char:%n    xor rax, rax%n    mov al, [format + r12]%n    test al, al%n    jz .succesfully%n    test rbx, delimiter_flag%n    jnz .delimiter_format%n    cmp al, delimiter_character%n    je .toggle_flag%n%n.call_write_char:%n    mov rdi, [output_fd]%n    lea rsi, [format + r12]           ; Address of the string%n    call write_char%n    jmp .advance_index%n%n.failure:%n    mov rdi, exit_failure%n    jmp .exit%n%n.succesfully:%n    mov rdi, exit_succesfully%n%n.exit:%n    mov rax, sys_exit%n    syscall%n%n%n_start:%n    ; Open the file%n    mov rax, 2%n    lea rdi, [filename]%n    mov rsi, 577%n    mov rdx, 420%n    syscall%n    test rax, rax%n    js _error_exit%n    mov [output_fd], rax%n    mov rdi, rbx%n    lea rsi, [format]%n    mov rdx, 10%n    mov rcx, 34%n    lea r8, [format]%n    call gprintf%n    mov rax, 3%n    mov rdi, rbx%n    syscall%n%%endmacro%n%n%%macro HANDLE_EXIT 0%n    mov rax, 60%n    xor rdi, rdi%n    syscall%n%n_error_exit:%n    mov rax, 60%n    mov rdi, 1%n    syscall%nDEFINE_DATA%nWRITE_QUINE%n%%endmacro%n%nHANDLE_EXIT%n%n", null_character_end_of_a_string_hex_value
+    format db "%%macro DEFINE_DATA 0%nsection .data%n    digits db '0123456789', 0%n    filename db %dSully_%%i.s%d, 0%n    sourcename db %dSully_%%i%d, 0%n    base_length equ 10%n    minus_character equ 0x2D%n    dquotes_hex_value equ 0x22%n    newline_hex_value equ 0x0a%n    null_character_end_of_a_string_hex_value equ 0x0%n    format db %d%s%d, null_character_end_of_a_string_hex_value%n    newline_str: db newline_hex_value, null_character_end_of_a_string_hex_value%n    dquotes_str: db dquotes_hex_value, null_character_end_of_a_string_hex_value%n    exit_succesfully equ 0x00%n    exit_failure equ 0x01%n    sys_write equ 0x01%n    sys_exit equ 0x3c%n    delimiter_character equ %d%%%d%n    delimiter_string equ %ds%d%n    delimiter_newline equ %dn%d%n    delimiter_double_quotes equ %dd%d%n    delimiter_int equ %di%d%n    write_len_one_byte equ 0x01%n    advance_one_char_len equ 0x01%n    delimiter_flag equ 0x01%n    null_ptr equ 0x00%nsection .bss%n    output_fd: resb 4%n    index_sully: resb 4%n    buffer_int: resb 12%n    buffer_filename: resb 30%n    buffer_sourcename: resb 28%n%nsection .text%n    global _start%n%%endmacro%n%%macro WRITE_QUINE 0%n%%define length rcx%n%%define return_register rax%n%%define string_1 rdi%n%%define character_string_1 al%n%%define size_of_byte 1%n%%define increment_length length + size_of_byte%n%%define pointer_character_string_1 string_1 + length%nft_strlen:%n.init_to_zero_rcx:%n    xor length, length%n%n.move_byte_from_rdi_plus_rcx_to_al:%n    mov character_string_1, [pointer_character_string_1]%n%n.check_null_character:%n    test character_string_1, character_string_1%n    jz .set_return_value%n%n.increment_rcx:%n    lea length, [increment_length]%n    jmp .move_byte_from_rdi_plus_rcx_to_al%n%n.set_return_value:%n    mov return_register, length%n%n.return:%n    ret%n%n%%macro WRITE 0%n    mov rax, sys_write%n    syscall%n%%endmacro%n%nwrite_char:%n    mov rdx, write_len_one_byte%n    WRITE%n    ret%n%nwrite_string:%n    .backup_fd:%n    mov r8, rdi%n    .put_string_to_get_the_len:%n    mov rdi, rsi%n    call ft_strlen%n    .restore_fd:%n    mov rdi, r8%n    .put_the_len_to_the_write:%n    mov rdx, return_register%n    WRITE%n    ret%n%n%%define exit_syscall 60%n%%define n edi%n%%define long_n rdi%n%%define buffer rsi%n%%define if_null_pointer_jmp jz%n%%define if_counter_not_zero_jmp jnz%n%%define if_greater_equal_jmp jge%n%%define character_digit cl%n%%define advance_one_position 1%n%%define increment_buffer buffer + advance_one_position%n%%define if_lower_jmp jl%n%%define number_to_divide rax%n%%define divisor_number rdi%n%%define div_remainder rdx%n%%define save_remainder r12%n%%define div_quotient rax%n%%define counter_of_digits r8%nitob:%n.check_params:%n    test buffer, buffer%n    if_null_pointer_jmp .done%n.initialize_vars:%n    xor counter_of_digits, counter_of_digits%n.use_long_besides_int:%n    movsx long_n, n%n    cmp long_n, 0%n    if_greater_equal_jmp .positive%n.negative:%n    neg long_n%n    mov byte [buffer], minus_character%n.advance_buffer:%n    lea buffer, [increment_buffer]%n.positive:%n    cmp long_n, base_length%n    if_lower_jmp .write_char%n    jmp .first_run%n%n.loop:%n    mov long_n, div_quotient%n.first_run:%n    xor div_remainder, div_remainder%n    mov number_to_divide, long_n%n    mov divisor_number, base_length%n    idiv divisor_number%n    push div_remainder%n    lea counter_of_digits, [counter_of_digits + advance_one_position]%n    cmp div_quotient, base_length%n    if_greater_equal_jmp .loop%n    mov long_n, div_quotient%n    jmp .write_char%n%n.loop_write:%n    pop long_n%n    lea counter_of_digits, [counter_of_digits - advance_one_position]%n%n%n.write_char:%n    mov character_digit, [digits + long_n]%n    mov [buffer], character_digit%n    lea buffer, [increment_buffer]%n    test counter_of_digits, counter_of_digits%n    if_counter_not_zero_jmp .loop_write%n%n.null_char_write:%n    mov byte [buffer], null_character_end_of_a_string_hex_value%n%n.done:%n    lea rax, buffer_int%n    ret%n%n%nwrite_char:%n    mov rdx, write_len_one_byte%n    WRITE%n    ret%n%ndprintf_function:%n    mov rdi, [output_fd]%n    call write_char%n    ret%n%nsprintf_function:%n    mov al, [rsi]%n    mov [rdi], al%n    lea rdi, [rdi + advance_one_char_len]%n    mov byte [rdi], null_character_end_of_a_string_hex_value%n    ret%n%n%n%ngprintf:%nwordsize equ 4%ndwordsize equ 2 * wordsize%npointersize equ dwordsize%n.save_registers:%n    push r12%n    push r13%n    push r14%n    push r15%n    push rbx%n.use_stack:%n    sub rsp, pointersize%n    mov [rsp], rdi%n    sub rsp, pointersize%n    mov [rsp], rsi%n    sub rsp, pointersize%n    mov [rsp], rdx%n    sub rsp, pointersize%n    mov [rsp], r8; parameter%n%n%n.initialize_registers:%n    xor r12, r12%n    xor r13, r13%n    xor rbx, rbx%n    xor r15, r15%n    mov r8, rcx%n    xor r9, r9%n    jmp .get_char%n%n.check:%n    cmp rax, write_len_one_byte%n    jne .failure%n%n%n.jmp_r13:%n    mov rax, r13%n    xor r13, r13%n    jmp rax%n%n.write_double_quotes:%n    lea r15, dquotes_str%n    call .generic_write_string%n%n.write_newline:%n    lea r15, newline_str%n    call .generic_write_string%n%n.write_string:%n    lea r15, format%n%n.generic_write_string:%n.initialize_counter_for_loop_write_string:%n    xor r14, r14%n%n.loop_write_string:%n.set_string_for_write_in_write_string:%n    mov al, [r15 + r14]%n%n.check_null_byte_in_write_string:%n    test al, al%n    jz .toggle_flag%n%n.set_params_for_write_in_write_string:%n    mov rdi, [output_fd]%n    lea rsi, [r15 + r14]%n    call write_char%n%n.advance_r14_counter:%n    lea r14, [r14 + advance_one_char_len]%n    jmp .loop_write_string%n%n.done_write_string:%n    mov r15, null_ptr%n%n%n.delimiter_format:%n    cmp al, delimiter_string%n    je .write_string%n    cmp al, delimiter_newline%n    je .write_newline%n    cmp al, delimiter_double_quotes%n    je .write_double_quotes%n    mov r13, .call_write_char%n%n.toggle_flag:%n    xor rbx, delimiter_flag%n%n.check_jmpable_r13:%n    test r13, r13%n    jnz .jmp_r13%n%n.advance_index:%n    lea r12, [r12 + advance_one_char_len]%n%n.get_char:%n    xor rax, rax%n    mov al, [format + r12]%n    test al, al%n    jz .succesfully%n    test rbx, delimiter_flag%n    jnz .delimiter_format%n    cmp al, delimiter_character%n    je .toggle_flag%n%n.call_write_char:%n    mov rdi, [output_fd]%n    lea rsi, [format + r12]           ; Address of the string%n    call write_char%n    jmp .advance_index%n%n.failure:%n    mov rdi, exit_failure%n    jmp .exit%n%n.succesfully:%n    mov rdi, exit_succesfully%n%n.exit:%n    mov rax, sys_exit%n    syscall%n%n%n_start:%n    mov rax, 2%n    lea rdi, [filename]%n    mov rsi, 577%n    mov rdx, 420%n    syscall%n    test rax, rax%n    js _error_exit%n    mov [output_fd], rax%n    mov rdi, rbx%n    lea rsi, [format]%n    mov rdx, 10%n    mov rcx, 34%n    lea r8, [format]%n    call gprintf%n    mov rax, 3%n    mov rdi, rbx%n    syscall%n%%endmacro%n%n%%macro HANDLE_EXIT 0%n    mov rax, 60%n    xor rdi, rdi%n    syscall%n%n_error_exit:%n    mov rax, 60%n    mov rdi, 1%n    syscall%nDEFINE_DATA%nWRITE_QUINE%n%%endmacro%n%nHANDLE_EXIT%n%n", null_character_end_of_a_string_hex_value
     newline_str: db newline_hex_value, null_character_end_of_a_string_hex_value
     dquotes_str: db dquotes_hex_value, null_character_end_of_a_string_hex_value
     exit_succesfully equ 0x00
@@ -24,12 +24,12 @@ section .data
     advance_one_char_len equ 0x01
     delimiter_flag equ 0x01
     null_ptr equ 0x00
-    buffer_len equ 35000
 section .bss
     output_fd: resb 4
+    index_sully: resb 4
     buffer_int: resb 12
     buffer_filename: resb 30
-    buffer_sprintf: resb buffer_len
+    buffer_sourcename: resb 28
 
 section .text
     global _start
@@ -73,8 +73,6 @@ write_char:
     WRITE
     ret
 
-;rdi fd
-;rsi string
 write_string:
     .backup_fd:
     mov r8, rdi
@@ -88,9 +86,7 @@ write_string:
     WRITE
     ret
 
-
-
-
+%define exit_syscall 60
 %define n edi
 %define long_n rdi
 %define buffer rsi
@@ -165,8 +161,6 @@ dprintf_function:
     call write_char
     ret
 
-;set rdi to pointer to the char u gonna write on buffer
-;set rsi to buffer
 sprintf_function:
     mov al, [rsi]
     mov [rdi], al
@@ -176,8 +170,6 @@ sprintf_function:
 
 
 
-;TODO use parameters besides data vars.
-;TODO lib create more int,... to buffer.
 gprintf:
 wordsize equ 4
 dwordsize equ 2 * wordsize
@@ -195,15 +187,17 @@ pointersize equ dwordsize
     mov [rsp], rsi
     sub rsp, pointersize
     mov [rsp], rdx
+    sub rsp, pointersize
+    mov [rsp], r8; parameter
+
 
 .initialize_registers:
     xor r12, r12
     xor r13, r13
     xor rbx, rbx
     xor r15, r15
-    mov r8, rcx; backup integer
-%define index_sprintf_buffer r9
-    xor r9, r9; index_sprintf_buffer
+    mov r8, rcx
+    xor r9, r9
     jmp .get_char
 
 .check:
@@ -217,7 +211,8 @@ pointersize equ dwordsize
     jmp rax
 
 .write_int:
-    mov edi, r8d
+    mov r8, [rsp]
+    mov edi, r8d;
     mov rsi, buffer_int
     call itob
     mov r15, rax
@@ -233,7 +228,7 @@ pointersize equ dwordsize
     jmp .generic_write_string
 
 .write_string:
-    lea r15, format
+    mov r15, r8
 
 .generic_write_string:
 .initialize_counter_for_loop_write_string:
@@ -248,12 +243,11 @@ pointersize equ dwordsize
     jz .toggle_flag
 
 .set_params_for_write_in_write_string:
-    mov rdi, [rsp + pointersize]
+    mov rdi, [rsp + 2 * pointersize]
     lea rdi, [rdi + r9]
     lea rsi, [r15 + r14]
-    call [rsp + 2 * pointersize]
+    call [rsp + 3 * pointersize]
     lea r9, [r9 + 1]
-    ;call write_char
 
 .advance_r14_counter:
     lea r14, [r14 + advance_one_char_len]
@@ -286,7 +280,7 @@ pointersize equ dwordsize
 
 .get_char:
     xor rax, rax
-    mov rax, [rsp]
+    mov rax, [rsp + pointersize]
     mov al, [rax + r12]
     test al, al
     jz .succesfully
@@ -296,14 +290,12 @@ pointersize equ dwordsize
     je .toggle_flag
 
 .call_write_char:
-    ;mov rdi, [sprintf_buffer]
-    mov rdi, [rsp + pointersize]
+    mov rdi, [rsp + 2 * pointersize]
     lea rdi, [rdi + r9]
-    mov rsi, [rsp + 0]
-    lea rsi, [rsi + r12]           ; Address of the string
-    call [rsp + 2 * pointersize]
+    mov rsi, [rsp + pointersize]
+    lea rsi, [rsi + r12]
+    call [rsp + 3 * pointersize]
     lea r9, [r9 + 1]
-    ;call write_char
     jmp .advance_index
 
 .failure:
@@ -315,7 +307,7 @@ pointersize equ dwordsize
 
 .exit:
 .restore_stack:
-    add rsp, pointersize * 3
+    add rsp, pointersize * 4
 .restore_registers:
     pop rbx
     pop r15
@@ -324,25 +316,31 @@ pointersize equ dwordsize
     pop r12
     ret
 
+;TODO put the index in the format and prove is working fine
 
 _start:
+.set_index_sully:
+    INDEX_SULLY equ 5
+%ifdef CHILD
+    mov word [index_sully], INDEX_SULLY - 1
+%else
+    mov word [index_sully], INDEX_SULLY
+%endif
+    
 .set_filename:
     lea rdi, sprintf_function
     lea rsi, [buffer_filename]
     lea rdx, [filename]
-    mov rcx, INDEX_SULLY
+    mov r8, [index_sully]
     call gprintf
-    mov rdi, 1
-    lea rsi, [buffer_filename]
-    call write_string
 	
 .open:
     syscall_open equ 2
     O_CREAT equ 64
     O_TRUNC equ 512
-    OPEN_FLAGS equ O_CREAT + O_TRUNC
-    CREATION_MODES equ 0420
-    INDEX_SULLY equ 5
+    O_RDWR equ 1
+    OPEN_FLAGS equ O_CREAT + O_TRUNC + O_RDWR
+    CREATION_MODES equ 0o644
     mov rax, syscall_open
     lea rdi, [buffer_filename]
     mov rsi, OPEN_FLAGS
@@ -351,31 +349,34 @@ _start:
 .check_open:
     test rax, 0
     jl .failure
-.write_on_file_buffer:
+.save_fd:
     mov [output_fd], rax
-    mov rdi, sprintf_function
-    lea rsi, [buffer_filename]
-    ;mov rsi, [output_fd]
-    lea rsi, [buffer_sprintf]
+
+.write_on_file_buffer:
+    lea rdi, dprintf_function
+    mov rsi, rax
     lea rdx, [format]
-    mov rcx, INDEX_SULLY
-    ;TODO Make Changes in "dprintf" -> should be "print/sprintf" for work with the params
-    ;r8,r9,stack..
+    lea rcx, [format]
+    mov r8, [index_sully]
     call gprintf
-    mov rdi, [output_fd]
-    lea rsi, [buffer_sprintf]
-    call write_string
 .close:
     mov rax, 3
     mov rdi, [output_fd]
     syscall
+.set_source:
+    lea rdi, sprintf_function
+    lea rsi, [buffer_sourcename]
+    lea rdx, [sourcename]
+    mov r8, [index_sully]
+    call gprintf
+
 .succesfully:
     xor rdi, rdi
     jmp .exit
 .failure:
     mov rdi, 1
 .exit:
-    mov rax, 60
+    mov rax, exit_syscall
     syscall
 %endmacro
 
