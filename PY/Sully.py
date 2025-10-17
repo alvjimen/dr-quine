@@ -26,7 +26,7 @@ if __name__ == '__main__':
 				write(file, code, i)
 		except:
 			exit(1)
-		system("python -O " + source(i))
+		system("python3 -O " + source(i))
 """
 
 if __name__ == '__main__':
@@ -39,4 +39,4 @@ if __name__ == '__main__':
 				write(file, code, i)
 		except:
 			exit(1)
-		system("python -O " + source(i))
+		system("python3 -O " + source(i))
